@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarbonFlight | Advanced Estimator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=JetBrains+Mono&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #050609;
+            color: white;
+        }
+
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .glass-card {
+            background: rgba(11, 14, 20, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        input,
+        select {
+            transition: all 0.3s ease;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #10b981 !important;
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.1);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen p-6 md:p-12">
+
+    <header
+        class="max-w-6xl mx-auto mb-12 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-900 pb-8">
+        <div>
+            <h1 class="text-4xl font-extrabold tracking-tighter">Carbon<span class="text-emerald-500">Flight</span></h1>
+            <p class="text-slate-500 text-sm">Professional Time-Based Emission Calculator</p>
+        </div>
+        <div
+            class="bg-emerald-950/30 text-emerald-400 border border-emerald-900/50 px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest">
+            Live Analysis
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10">
+
+        <div class="lg:col-span-8 space-y-8">
+            <div class="glass-card p-8 rounded-3xl shadow-2xl">
+                <h2 class="text-xl font-bold mb-8 flex items-center gap-2">
+                    <span class="w-2 h-6 bg-emerald-500 rounded-full"></span> Flight Details
+                </h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wide">Flying Hours</label>
+                        <input type="number" id="hours" value="1" min="0" step="0.1" oninput="calculate()"
+                            class="w-full bg-black/40 border border-slate-800 rounded-xl p-4 text-emerald-100 outline-none">
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wide">Aircraft Type</label>
+                        <select id="aircraft" onchange="calculate()"
+                            class="w-full bg-black/40 border border-slate-800 rounded-xl p-4 text-emerald-100 outline-none appearance-none">
+                            <option value="Boeing 737">Boeing 737 (Short Haul)</option>
+                            <option value="Airbus A320">Airbus A320 (Medium Haul)</option>
+                            <option value="Boeing 787">Boeing 787 (Long Haul)</option>
+                            <option value="Private Jet">Private Jet (Luxury)</option>
+                        </select>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wide">Cabin Class</label>
+                        <select id="cabin" onchange="calculate()"
+                            class="w-full bg-black/40 border border-slate-800 rounded-xl p-4 text-emerald-100 outline-none appearance-none">
+                            <option value="Economy">Economy (1.0x)</option>
+                            <option value="Premium">Premium Economy (1.5x)</option>
+                            <option value="Business">Business Class (2.5x)</option>
+                            <option value="First Class">First Class (3.0x)</option>
+                        </select>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wide">Number of
+                            Passengers</label>
+                        <input type="number" id="passengers" value="1" min="1" oninput="calculate()"
+                            class="w-full bg-black/40 border border-slate-800 rounded-xl p-4 text-emerald-100 outline-none">
+                    </div>
+
+                    <div class="md:col-span-2 space-y-2">
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wide">Trip Type</label>
+                        <div class="flex gap-4 p-1 bg-black/40 border border-slate-800 rounded-2xl">
+                            <button id="oneWay" onclick="setTripType('One-Way')"
+                                class="flex-1 py-3 rounded-xl text-sm font-bold bg-emerald-600 text-white">One-Way</button>
+                            <button id="roundTrip" onclick="setTripType('Round-Trip')"
+                                class="flex-1 py-3 rounded-xl text-sm font-bold text-slate-500 hover:text-white">Round-Trip</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="glass-card p-8 rounded-3xl border-l-4 border-l-emerald-500">
+                    <p class="text-xs font-bold text-emerald-500 uppercase">Estimated CO2e</p>
+                    <div class="text-5xl font-black mt-2 font-mono"><span id="result">0.00</span> <span
+                            class="text-lg font-normal text-slate-500">kg</span></div>
+                </div>
+                <div class="glass-card p-8 rounded-3xl border-l-4 border-l-blue-500 text-center md:text-left">
+                    <p class="text-xs font-bold text-blue-500 uppercase">Trees Needed (1 Year)</p>
+                    <div class="text-5xl font-black mt-2 font-mono" id="trees">0.0</div>
+                </div>
+            </div>
+        </div>
+
+        <aside class="lg:col-span-4 space-y-6">
+            <div class="glass-card p-8 rounded-3xl sticky top-8">
+                <h3 class="font-bold text-lg mb-4 text-white">Methodology</h3>
+                <div
+                    class="bg-black/50 p-4 rounded-xl border border-slate-800 font-mono text-emerald-400 text-center text-sm mb-6">
+                    E = (H × S × EF × RFI) × CM × P
+                </div>
+                <div class="space-y-4 text-sm text-slate-400 leading-relaxed">
+                    <p><strong class="text-slate-200">H:</strong> Total flying time in hours.</p>
+                    <p><strong class="text-slate-200">S:</strong> Cruising speed per aircraft.</p>
+                    <p><strong class="text-slate-200">EF:</strong> Emission Factor per km.</p>
+                    <p><strong class="text-slate-200">RFI:</strong> Radiative Forcing Index (2.7x) for high altitude
+                        effects.</p>
+                    <p><strong class="text-slate-200">CM:</strong> Class Multiplier based on seating area.</p>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <script>
+        const aircraftData = {
+            'Boeing 737': { speed: 830, ef: 0.09 },
+            'Airbus A320': { speed: 840, ef: 0.085 },
+            'Boeing 787': { speed: 900, ef: 0.075 },
+            'Private Jet': { speed: 750, ef: 0.25 }
+        };
+
+        const classMultipliers = {
+            'Economy': 1,
+            'Premium': 1.5,
+            'Business': 2.5,
+            'First Class': 3
+        };
+
+        let currentTripType = 'One-Way';
+        const RFI = 2.7;
+
+        function setTripType(type) {
+            currentTripType = type;
+            const owBtn = document.getElementById('oneWay');
+            const rtBtn = document.getElementById('roundTrip');
+
+            if (type === 'One-Way') {
+                owBtn.className = "flex-1 py-3 rounded-xl text-sm font-bold bg-emerald-600 text-white";
+                rtBtn.className = "flex-1 py-3 rounded-xl text-sm font-bold text-slate-500 hover:text-white";
+            } else {
+                rtBtn.className = "flex-1 py-3 rounded-xl text-sm font-bold bg-emerald-600 text-white";
+                owBtn.className = "flex-1 py-3 rounded-xl text-sm font-bold text-slate-500 hover:text-white";
+            }
+            calculate();
+        }
+
+        function calculate() {
+            const hours = parseFloat(document.getElementById('hours').value) || 0;
+            const aircraft = document.getElementById('aircraft').value;
+            const cabin = document.getElementById('cabin').value;
+            const passengers = parseInt(document.getElementById('passengers').value) || 0;
+
+            const selectedAir = aircraftData[aircraft];
+            const distance = hours * selectedAir.speed;
+            const tripMult = currentTripType === 'Round-Trip' ? 2 : 1;
+
+            // The Advanced Formula
+            const totalEmissions = (distance * selectedAir.ef * RFI) * classMultipliers[cabin] * passengers * tripMult;
+
+            document.getElementById('result').innerText = totalEmissions.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('trees').innerText = (totalEmissions / 21).toFixed(1);
+        }
+
+        // Initial Calculation
+        calculate();
+    </script>
+</body>
+
+</html>
